@@ -1,0 +1,118 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+import java.util.Stack;
+
+/**
+ *
+ * @author BED
+ */
+public class JavaApplication1 {
+
+    /**
+     * @param args the command line arguments
+     */
+    private static ArrayList<String> playlist = new ArrayList<>();
+    private static Stack<ArrayList<String>> undoStack = new Stack<>();
+    private static Stack<ArrayList<String>> redoStack = new Stack<>();
+    
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        int choice;
+
+        do {
+            System.out.println("\n--- Spotify Playlist Menu ---");
+            System.out.println("1. Add song");
+            System.out.println("2. Remove last song");
+            System.out.println("3. Undo");
+            System.out.println("4. Redo");
+            System.out.println("5. View playlist");
+            System.out.println("6. Exit");
+            System.out.print("Enter your choice: ");
+            choice = scanner.nextInt();
+            scanner.nextLine();
+
+            switch (choice) {
+                case 1 -> addSong(scanner);
+                case 2 -> removeLastSong();
+                case 3 -> undo();
+                case 4 -> redo();
+                case 5 -> viewPlaylist();
+                case 6 -> System.out.println("Exiting...");
+                default -> System.out.println("Invalid choice. Try again.");
+            }
+
+        } while (choice != 6);
+
+        scanner.close();
+    }
+
+    private static void addSong(Scanner scanner) {
+        System.out.print("Enter the name of the song to add: ");
+        String song = scanner.nextLine();
+
+        pushToUndoStack();
+        redoStack.clear(); 
+        playlist.add(song);
+
+        System.out.println("'" + song + "' has been added to the playlist.");
+    }
+
+    private static void removeLastSong() {
+        if (playlist.isEmpty()) {
+            System.out.println("Playlist is already empty.");
+            return;
+        }
+
+        pushToUndoStack();
+        redoStack.clear();
+        String removed = playlist.remove(playlist.size() - 1);
+
+        System.out.println("'" + removed + "' has been removed from the playlist.");
+    }
+
+    private static void undo() {
+        if (undoStack.isEmpty()) {
+            System.out.println("Nothing to undo.");
+            return;
+        }
+
+        pushToRedoStack();
+        playlist = undoStack.pop();
+        System.out.println("Undo performed.");
+    }
+
+    private static void redo() {
+        if (redoStack.isEmpty()) {
+            System.out.println("Nothing to redo.");
+            return;
+        }
+
+        pushToUndoStack();
+        playlist = redoStack.pop();
+        System.out.println("Redo performed.");
+    }
+
+    private static void viewPlaylist() {
+        if (playlist.isEmpty()) {
+            System.out.println("Playlist is empty.");
+            return;
+        }
+
+        System.out.println("Current Playlist:");
+        for (int i = 0; i < playlist.size(); i++) {
+            System.out.println((i + 1) + ". " + playlist.get(i));
+        }
+    }
+
+    private static ArrayList<String> clonePlaylist() {
+        return new ArrayList<>(playlist);
+    }
+
+    private static void pushToUndoStack() {
+        undoStack.push(clonePlaylist());
+    }
+
+    private static void pushToRedoStack() {
+        redoStack.push(clonePlaylist());
+    }
+}
